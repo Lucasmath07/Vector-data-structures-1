@@ -34,7 +34,65 @@ public:
   using const_reference = const T &; //!< Const ref to a value in the container.
 
   //!< The iterator, instantiated from a template class.
-  class iterator {};
+  class iterator {
+  public:
+    using iterator_category = std::forward_iterator_tag;
+
+    using value_type = T;
+    using difference_type = std::ptrdiff_t; //diferença de ponteiros
+    using pointer = T*;
+    using reference = T&;
+    using const_reference = const T&;
+
+    iterator(pointer ptr = nullptr) : m_ptr(ptr) {}
+    ~iterator() = default;
+
+    iterator& operator=(const iterator& rhs) = default;
+
+    reference operator*(){return *m_ptr;}
+
+    iterator& operator++(){
+      ++m_ptr;
+      return *this;
+    }
+    iterator operator++(int){
+      iterator temp{*this};
+      m_ptr++;
+      return *temp;
+    
+    }
+
+    iterator& operator--() {
+      --m_ptr;
+      return *this;
+    }
+
+    iterator operator--(int) {
+      iterator temp{ *this };
+      m_ptr--;
+      return temp;
+    }
+    //permite comparação
+    bool operator==(const iterator rhs){
+      return m_ptr == rhs.m_ptr;
+    }
+    //permite comparação
+    bool operator!=(const iterator rhs){
+      return m_ptr != rhs.m_ptr;
+    }
+    //permite it + 5
+    iterator operator+(difference_type n) const {
+      return iterator(m_ptr + n);
+    }
+    //permite it-2
+    iterator operator-(difference_type n) const {
+      return iterator(m_ptr - n);
+    }
+
+    private:
+      pointer m_ptr; 
+    
+  };
 
   //!< The const_iterator, instantiated from a template class.
   class const_iterator {};
@@ -51,7 +109,7 @@ public:
   }
   //destrutor
   virtual ~vector() { //deleta toda a memoria alocada
-    delete m_storage;
+    delete[] m_storage;
   }
   //construtor de copia completa
   vector(const vector &other) : m_end(other.m_end), m_capacity(other.m_capacity) {
@@ -65,8 +123,12 @@ public:
   vector &operator=(const vector &);
 
   //=== [II] ITERATORS
-  iterator begin();
-  iterator end();
+  iterator begin(){
+    return iterator(m_storage);
+  }
+  iterator end(){
+    return iterator(m_storage + m_end);
+  }
   const_iterator cbegin() const;
   const_iterator cend() const;
 
