@@ -40,9 +40,25 @@ public:
   class const_iterator {};
 
   //=== [I] SPECIAL MEMBERS (6 OF THEM)
-  explicit vector(size_type cp = 0) {}
-  virtual ~vector() {}
-  vector(const vector &);
+  //cpnstrutor
+  explicit vector(size_type cp = 0) : m_end(0), m_capacity(cp) { //inicia com tamanho 0 por padrao
+    if(cp > 0){ //se o tamanho for maior que zero, então aloque memoria
+      m_storage = new T[m_capacity]; //aloca mais espaço
+    } else{
+      m_storage = nullptr; //não aloca nada
+    }
+
+  }
+  //destrutor
+  virtual ~vector() { //deleta toda a memoria alocada
+    delete m_storage;
+  }
+  //construtor de copia completa
+  vector(const vector &other) : m_end(other.m_end), m_capacity(other.m_capacity) {
+    m_storage = new T[m_capacity]; //aloca memoria com o tamanho do outro vector
+
+    std::copy(other.m_storage, other.m_storage + other.m_end, m_storage); //copia os elementos do outro para o this
+  };
   vector(const std::initializer_list<T> &il) {}
   template <typename InputItr> vector(InputItr, InputItr);
 
