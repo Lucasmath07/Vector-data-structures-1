@@ -1,8 +1,8 @@
 #include <iostream>
 #include <vector>
 
-#include "test_manager.hpp"
-#include "vector.hpp"
+#include "../tm/test_manager.hpp"
+#include "../include/vector.hpp"
 
 #define which_lib sc
 // To run tests with the STL's vector, uncomment the line below.
@@ -17,7 +17,7 @@
 
 // Test begin() method that should return a iterator to the first element in the
 // container.
-#define BEGIN NO
+#define BEGIN YES
 // Test cbegin() method that should return a const iterator to the first element
 // in the container.
 #define CBEGIN NO

@@ -2,7 +2,7 @@
 #include <iostream>
 #include <vector>
 
-#include "test_manager.hpp"
+#include "../tm/test_manager.hpp"
 #include "vector_tests.hpp"
 
 #define which_lib sc

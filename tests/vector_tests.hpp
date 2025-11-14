@@ -5,9 +5,9 @@
 #include <iostream>
 #include <vector>
 
-#include "test_manager.hpp"
+#include "../tm/test_manager.hpp"
 
-#include "vector.hpp"
+#include "../include/vector.hpp"
 #define which_lib sc
 // To run tests with the STL's vector, uncomment the line below.
 // #define which_lib std

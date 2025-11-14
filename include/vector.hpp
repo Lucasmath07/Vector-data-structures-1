@@ -58,7 +58,7 @@ public:
     iterator operator++(int){
       iterator temp{*this};
       m_ptr++;
-      return *temp;
+      return temp;
     
     }
 
@@ -175,7 +175,7 @@ public:
   reference back();
   reference front();
   const_reference operator[](size_type idx) const {}
-  reference operator[](size_type idx) {}
+  reference operator[](size_type idx) {};
   const_reference at(size_type) const;
   reference at(size_type);
   pointer data();
