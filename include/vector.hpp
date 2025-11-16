@@ -139,10 +139,10 @@ public:
 
     reference operator*() const {return *m_ptr;}
 
-    iterator& operator+=(difference_type n) {
+    const_iterator& operator+=(difference_type n) {
       m_ptr += n; return *this;
     }
-    iterator& operator-=(difference_type n) {
+    const_iterator& operator-=(difference_type n) {
       m_ptr -= n; return *this;
     }
     const_iterator& operator++(){
@@ -219,12 +219,12 @@ public:
     m_storage = new T[m_capacity]; //aloca memoria com o tamanho do outro vector
     std::copy(other.m_storage, other.m_storage + other.m_end, m_storage); //copia os elementos do outro para o this
   };
+  //fazer esses construtores--------------------------------------------------------------------
   vector(const std::initializer_list<T> &il) {}
-
   template <typename InputItr> vector(InputItr, InputItr);
-
-  vector &operator=(const vector &);
-
+  vector &operator=(const vector &){
+  }
+  //----------------------------------------------------------------------------------------------------------------
   //=== [II] ITERATORS
   iterator begin(){
     return iterator(m_storage);
@@ -232,8 +232,13 @@ public:
   iterator end(){
     return iterator(m_storage + m_end);
   }
-  const_iterator cbegin() const;
-  const_iterator cend() const;
+  //verificar com calma
+  const_iterator cbegin() const [
+    return const_iterator(m_storage);
+  ]
+  const_iterator cend() const{
+    return const_iterator(m_storage + m_end);
+  }
 
   // [III] Capacity
   [[nodiscard]] size_type size() const{
@@ -245,6 +250,8 @@ public:
   [[nodiscard]] bool empty() const{
     if(m_end == 0){
       return true;
+    } else{
+      return false; //se nao estiver vazio
     }
   }
 
@@ -252,9 +259,10 @@ public:
   void clear(){
     m_end = 0;
   }
-  void push_front(const_reference m){
+  void push_front(const_reference m){ //ainda nao esta pronto
     m_storage[m]
   }
+
   void push_back(const_reference value){
     if(m_end == m_capacity){
       size_t new_cap;
@@ -280,7 +288,7 @@ public:
       m_end--;
     }
   }
-
+  //falta implementar-----------------------------------------------------------------------------------------------------------------------------------
   iterator insert(iterator pos, const_reference value);
   iterator insert(const_iterator pos, const_reference value);
 
@@ -292,7 +300,7 @@ public:
   iterator insert(iterator pos, const std::initializer_list<value_type> &ilist);
   iterator insert(const_iterator pos,
                   const std::initializer_list<value_type> &ilist);
-
+//------------------------------------------------------------------------------------------------------------------------------------------------
   void reserve(size_type new_cap){
     if(new_cap > m_capacity){
       T* new_storage = new T[new_cap]; //aloca um novo espaço na memoria
@@ -303,6 +311,7 @@ public:
       m_capacity = new_cap; //a capacidade recebe a nova capacidade
     }
   }
+  //falta implementar--------------------------------------------------------------------------------------------------------------------------------
   void shrink_to_fit();
 
   void assign(size_type count, const_reference value);
@@ -314,12 +323,14 @@ public:
 
   iterator erase(const_iterator pos);
   iterator erase(iterator pos);
-
+  //-------------------------------------------------------------------------------------------------------------------------------------------------
   // [V] Element access
+  //falta implementar--------------------------------------------------------------------------------------------------------------------
   const_reference back() const;
   const_reference front() const;
   reference back();
   reference front();
+  //---------------------------------------------------------------------------------------------------------------------------------
   const_reference operator[](size_type idx) const {
     return m_storage[idx];
   }
@@ -327,11 +338,22 @@ public:
     return m_storage[idx];
 
   }
-  const_reference at(size_type) const;
-  reference at(size_type);
+  const_reference at(size_type idx) const{
+    if (idx >= m_end) { //m_end é o tamanho
+      throw std::out_of_range("indice fora do tamanho");
+    }
+    return m_storage[idx];
+  }
+  reference at(size_type idx){
+    if (idx >= m_end) { //m_end é o tamanho
+      throw std::out_of_range("indice fora do tamanho");
+    }
+    return m_storage[idx];
+  }
+  //-------------------------------------------------------------------------------------------------------------------------
   pointer data();
   const_reference data() const;
-
+  //----------------------------------------------------------------------------------------------------------------------------
   // [VII] Friend functions.
   friend std::ostream &operator<<(std::ostream &os, const vector<T> &vec) {
     // O que eu quero imprimir???
@@ -363,11 +385,11 @@ private:
   size_type m_capacity; //!< The list's storage capacity.
   T *m_storage;         //!< The list's data storage area.
 };
-
+//--------------------------------------------------------------------------------------------------------------------------------
 // [VI] Operators
 template <typename T> bool operator==(const vector<T> &, const vector<T> &);
 template <typename T> bool operator!=(const vector<T> &, const vector<T> &);
-
+//---------------------------------------------------------------------------------------------------------------------------------------------
 } // namespace sc.
 
 #endif
