@@ -6,6 +6,10 @@ Preencha os dados abaixo para identificar a autoria do trabalho.
 - Email: lucas.mat.ferr.roch@gmail.com
 - Turma: 01.2025
 
+- Nome: Damião Felipe
+- Email:
+- Turma: 01.2025
+
 # Indique quais métodos das classes abaixo foram implementados
 
 ## Implementação do Vector
