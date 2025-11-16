@@ -32,11 +32,15 @@ public:
   using pointer = value_type *;      //!< Pointer to a value in the container.
   using reference = value_type &;    //!< Reference to a value in the container.
   using const_reference = const T &; //!< Const ref to a value in the container.
-
+  //operadorres do iterador 
+  friend iterator operator+(iterator it, difference_type n); //permite soma it+3
+  friend iterator operator+(difference_type n, iterator it); //permite soma 2+it
+  //operadores do const_iterator
+  
   //!< The iterator, instantiated from a template class.
   class iterator {
   public:
-    using iterator_category = std::forward_iterator_tag;
+    using iterator_category = std::random_access_iterator_tag;
 
     using value_type = T;
     using difference_type = std::ptrdiff_t; //diferença de ponteiros
@@ -46,11 +50,17 @@ public:
 
     iterator(pointer ptr = nullptr) : m_ptr(ptr) {}
     ~iterator() = default;
+    pointer operator->() { return m_ptr; }
 
     iterator& operator=(const iterator& rhs) = default;
 
     reference operator*(){return *m_ptr;}
-
+    iterator& operator+=(difference_type n) {
+      m_ptr += n; return *this;
+    }
+    iterator& operator-=(difference_type n) {
+      m_ptr -= n; return *this;
+    }
     iterator& operator++(){
       ++m_ptr;
       return *this;
@@ -73,11 +83,11 @@ public:
       return temp;
     }
     //permite comparação
-    bool operator==(const iterator rhs){
+    bool operator==(const iterator rhs) const{
       return m_ptr == rhs.m_ptr;
     }
     //permite comparação
-    bool operator!=(const iterator rhs){
+    bool operator!=(const iterator rhs) const{
       return m_ptr != rhs.m_ptr;
     }
     //permite it + 5
@@ -88,6 +98,23 @@ public:
     iterator operator-(difference_type n) const {
       return iterator(m_ptr - n);
     }
+    //retorna a diferença entre dois iteradores
+    difference_type operator-(const iterator& rhs) {
+      return m_ptr - rhs.m_ptr;
+    }
+    friend iterator(){}
+    bool operator<(const iterator& rhs) const {
+      return m_ptr < rhs.m_ptr; 
+    }
+    bool operator>(const iterator& rhs) const {
+      return m_ptr > rhs.m_ptr; 
+    }
+    bool operator<=(const iterator& rhs) const {
+      return m_ptr <= rhs.m_ptr;
+    } 
+    bool operator>=(const iterator& rhs) const {
+      return m_ptr >= rhs.m_ptr;
+    } 
 
     private:
       pointer m_ptr; 
@@ -95,7 +122,83 @@ public:
   };
 
   //!< The const_iterator, instantiated from a template class.
-  class const_iterator {};
+  class const_iterator {
+  public:
+    using iterator_category = std::random_access_iterator_tag;
+
+    using value_type = T;
+    using difference_type = std::ptrdiff_t; //diferença de ponteiros
+    using pointer = const T*;
+    using reference = const T&;
+
+    const_iterator(pointer ptr = nullptr) : m_ptr(ptr) {}
+    ~const_iterator() = default;
+    pointer operator->() const { return m_ptr; }
+
+    const_iterator& operator=(const const_iterator& rhs) = default;
+
+    reference operator*() const {return *m_ptr;}
+
+    iterator& operator+=(difference_type n) {
+      m_ptr += n; return *this;
+    }
+    iterator& operator-=(difference_type n) {
+      m_ptr -= n; return *this;
+    }
+    const_iterator& operator++(){
+      ++m_ptr;
+      return *this;
+    }
+    const_iterator operator++(int){
+      const_iterator temp{*this};
+      m_ptr++;
+      return temp;
+    
+    }
+
+    const_iterator& operator--() {
+      --m_ptr;
+      return *this;
+    }
+
+    const_iterator operator--(int) {
+      const_iterator temp{ *this };
+      m_ptr--;
+      return temp;
+    }
+    //permite comparação
+    bool operator==(const const_iterator rhs) const{
+      return m_ptr == rhs.m_ptr;
+    }
+    //permite comparação
+    bool operator!=(const const_iterator rhs) const{
+      return m_ptr != rhs.m_ptr;
+    }
+    //permite it + 5
+    const_iterator operator+(difference_type n) const {
+      return const_iterator(m_ptr + n);
+    }
+    //permite it-2
+    const_iterator operator-(difference_type n) const {
+      return const_iterator(m_ptr - n);
+    }
+    
+    bool operator<(const const_iterator& rhs) const {
+      return m_ptr < rhs.m_ptr; 
+    }
+    bool operator>(const const_iterator& rhs) const {
+      return m_ptr > rhs.m_ptr; 
+    }
+    bool operator<=(const const_iterator& rhs) const {
+      return m_ptr <= rhs.m_ptr;
+    } 
+    bool operator>=(const const_iterator& rhs) const {
+      return m_ptr >= rhs.m_ptr;
+    }
+    private:
+      pointer m_ptr; 
+    
+  };
 
   //=== [I] SPECIAL MEMBERS (6 OF THEM)
   //cpnstrutor
@@ -114,10 +217,10 @@ public:
   //construtor de copia completa
   vector(const vector &other) : m_end(other.m_end), m_capacity(other.m_capacity) {
     m_storage = new T[m_capacity]; //aloca memoria com o tamanho do outro vector
-
     std::copy(other.m_storage, other.m_storage + other.m_end, m_storage); //copia os elementos do outro para o this
   };
   vector(const std::initializer_list<T> &il) {}
+
   template <typename InputItr> vector(InputItr, InputItr);
 
   vector &operator=(const vector &);
@@ -133,16 +236,50 @@ public:
   const_iterator cend() const;
 
   // [III] Capacity
-  [[nodiscard]] size_type size() const;
-  [[nodiscard]] size_type capacity() const;
-  [[nodiscard]] bool empty() const;
+  [[nodiscard]] size_type size() const{
+    return m_end; //retorna o m_end que marca o final da lista
+  }
+  [[nodiscard]] size_type capacity() const{
+    return m_capacity;
+  };
+  [[nodiscard]] bool empty() const{
+    if(m_end == 0){
+      return true;
+    }
+  }
 
   // [IV] Modifiers
-  void clear();
-  void push_front(const_reference);
-  void push_back(const_reference);
-  void pop_back();
-  void pop_front();
+  void clear(){
+    m_end = 0;
+  }
+  void push_front(const_reference m){
+    m_storage[m]
+  }
+  void push_back(const_reference value){
+    if(m_end == m_capacity){
+      size_t new_cap;
+      if(m_capacity == 0){
+        new_cap = 1;
+      } else{
+        new_cap = m_capacity * 2; //o projeto pede para dobrar a capacidade todas as vezes que o limite for atingido
+      }
+      reserve(new_cap);
+
+    }
+    m_storage[m_end]=value;
+    m_end++;
+  }
+  void pop_back(){
+    if(m_end > 0){
+      m_end--;
+    }
+  }
+  void pop_front(){
+    if(m_end >0){
+      std::copy(m_storage +1, m_storage + m_end, m_storage); //copia todo mundo para cima do primeiro
+      m_end--;
+    }
+  }
 
   iterator insert(iterator pos, const_reference value);
   iterator insert(const_iterator pos, const_reference value);
@@ -156,7 +293,16 @@ public:
   iterator insert(const_iterator pos,
                   const std::initializer_list<value_type> &ilist);
 
-  void reserve(size_type);
+  void reserve(size_type new_cap){
+    if(new_cap > m_capacity){
+      T* new_storage = new T[new_cap]; //aloca um novo espaço na memoria
+
+      std::copy(m_storage, m_storage + m_end, new_storage); // copia os dados para o novo espaço
+      delete[] m_storage; //deleta o bloco anterior
+      m_storage = new_storage; //faz o m_storage apontar para o novo bloco
+      m_capacity = new_cap; //a capacidade recebe a nova capacidade
+    }
+  }
   void shrink_to_fit();
 
   void assign(size_type count, const_reference value);
@@ -174,8 +320,13 @@ public:
   const_reference front() const;
   reference back();
   reference front();
-  const_reference operator[](size_type idx) const {}
-  reference operator[](size_type idx) {};
+  const_reference operator[](size_type idx) const {
+    return m_storage[idx];
+  }
+  reference operator[](size_type idx) {
+    return m_storage[idx];
+
+  }
   const_reference at(size_type) const;
   reference at(size_type);
   pointer data();
